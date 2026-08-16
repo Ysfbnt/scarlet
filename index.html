@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sofy's Recovery Center</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #e6e6fa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+      min-height: 100vh;
+    }
+    #hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .content { position: relative; z-index: 1; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeIn 1s ease-out;
+    }
+    .header .emoji { font-size: 64px; margin-bottom: 8px; }
+    .header h1 { color: #c71585; font-size: 24px; font-weight: 700; }
+    .header p { color: #8b5a6b; font-size: 14px; margin-top: 8px; font-style: italic; }
+
+    .character {
+      text-align: center;
+      margin-bottom: 28px;
+      animation: bounceIn 1.2s ease-out;
+    }
+    #bear-emoji {
+      font-size: 80px;
+      transition: transform 0.3s ease;
+      cursor: pointer;
+      display: inline-block;
+    }
+    #bear-blanket { font-size: 40px; margin-top: -10px; }
+    #bear-status { color: #8b5a6b; font-size: 13px; margin-top: 8px; }
+
+    .section-title {
+      color: #c71585;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      margin: 32px 0 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.02); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-pink { background: linear-gradient(135deg, #ffb6c1, #ff69b4); box-shadow: 0 4px 15px rgba(255,105,180,0.3); }
+    .btn-brown { background: linear-gradient(135deg, #d2691e, #8b4513); box-shadow: 0 4px 15px rgba(139,69,19,0.3); }
+    .btn-purple { background: linear-gradient(135deg, #dda0dd, #ba55d3); box-shadow: 0 4px 15px rgba(186,85,211,0.3); }
+    .btn-blue { background: linear-gradient(135deg, #87ceeb, #4682b4); box-shadow: 0 4px 15px rgba(70,130,180,0.3); }
+    .btn-gray { background: linear-gradient(135deg, #b0c4de, #778899); box-shadow: 0 4px 15px rgba(119,136,153,0.3); }
+
+    /* MESSAGE AREA */
+    #message-area {
+      display: none;
+      margin-bottom: 24px;
+      animation: messagePop 0.4s ease-out;
+    }
+    #message-box {
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,240,245,0.95));
+      border-radius: 24px;
+      padding: 28px 24px;
+      border: 2px solid rgba(255,105,180,0.4);
+      box-shadow: 0 8px 32px rgba(255,105,180,0.25);
+      text-align: center;
+      position: relative;
+    }
+    #message-text { 
+      color: #6b3a5c; 
+      font-size: 17px; 
+      line-height: 1.7; 
+      font-weight: 500;
+    }
+    .message-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: rgba(255,255,255,0.8);
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #c71585;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .message-close:hover { background: rgba(255,105,180,0.2); }
+
+    /* POEM SECTION */
+    .poem-card {
+      background: linear-gradient(135deg, rgba(255,182,193,0.3), rgba(221,160,221,0.3));
+      border-radius: 24px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255,255,255,0.5);
+      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+    }
+    .poem-card::before {
+      content: "✨";
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 24px;
+      opacity: 0.5;
+    }
+    .poem-title {
+      text-align: center;
+      color: #8b2252;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .poem-stanza {
+      color: #6b3a5c;
+      font-size: 15px;
+      line-height: 2;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .poem-refrain {
+      color: #c71585;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    /* LITTLE THINGS SECTION */
+    .things-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .thing-card {
+      background: rgba(255,255,255,0.5);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.4);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .thing-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      background: rgba(255,255,255,0.8);
+    }
+    .thing-emoji { font-size: 32px; margin-bottom: 6px; display: block; }
+    .thing-text { color: #8b5a6b; font-size: 12px; font-weight: 600; }
+
+    /* CARE PACKAGE */
+    .care-package {
+      background: linear-gradient(135deg, rgba(255,218,185,0.4), rgba(255,192,203,0.4));
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .care-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(139,90,107,0.2);
+    }
+    .care-item:last-child { border-bottom: none; }
+    .care-emoji { font-size: 28px; }
+    .care-text { color: #6b3a5c; font-size: 14px; }
+    .care-text strong { color: #c71585; }
+
+    /* NOTE SECTION */
+    .note-card {
+      background: rgba(255,255,255,0.7);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border-left: 4px solid #ff69b4;
+      position: relative;
+    }
+    .note-card::before {
+      content: "📜";
+      position: absolute;
+      top: -14px;
+      left: 20px;
+      font-size: 24px;
+      background: #fff0f5;
+      border-radius: 50%;
+      padding: 2px;
+    }
+    .note-text {
+      color: #6b3a5c;
+      font-size: 14px;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: #a08090;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    @keyframes messagePop {
+      0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="hearts-bg"></div>
+    <div class="content">
+
+      <!-- HEADER -->
+      <div class="header">
+        <div class="emoji">🧸</div>
+        <h1>Sofy's Recovery Center</h1>
+        <p>No talking required today 💗</p>
+      </div>
+
+      <!-- CHARACTER -->
+      <div class="character">
+        <div id="bear-emoji" onclick="wiggleBear()">🧸</div>
+        <div id="bear-blanket">🛏️</div>
+        <p id="bear-status">Sofy's bear is keeping her spot warm</p>
+      </div>
+
+      <!-- COMFORT BUTTONS -->
+      <button class="btn btn-pink" onclick="showComfort()"><span>😭</span> I'm hurting today</button>
+      <button class="btn btn-brown" onclick="showChocolate()"><span>🍫</span> Emergency Chocolate</button>
+      <button class="btn btn-purple" onclick="showHug()"><span>🫂</span> Send Me a Hug</button>
+      <button class="btn btn-blue" onclick="showDistraction()"><span>😂</span> Distract Me</button>
+      <button class="btn btn-gray" onclick="showRest()"><span>🌙</span> I Just Want to Rest</button>
+
+      <!-- MESSAGE AREA -->
+      <div id="message-area">
+        <div id="message-box">
+          <button class="message-close" onclick="closeMessage()">✕</button>
+          <p id="message-text"></p>
+        </div>
+      </div>
+
+      <!-- A POEM FOR SOFY -->
+      <div class="section-title">🌸 A Poem For Sofy</div>
+      <div class="poem-card">
+        <div class="poem-title">Until I See Your Eyes</div>
+
+        <div class="poem-stanza">
+          The world goes quiet when you're not around,<br>
+          And every color seems to fade to gray,<br>
+          I search for light but nothing can be found,<br>
+          <span class="poem-refrain">Until I see your eyes again someday.</span>
+        </div>
+
+        <div class="poem-stanza">
+          The stars still shine but they don't feel the same,<br>
+          The moon looks lonely hanging in the sky,<br>
+          I whisper soft and call out your sweet name,<br>
+          <span class="poem-refrain">Until I see your eyes again someday.</span>
+        </div>
+
+        <div class="poem-stanza">
+          The morning breaks but dawn feels incomplete,<br>
+          Without the spark that only you display,<br>
+          My heart keeps time with every skipped heartbeat,<br>
+          <span class="poem-refrain">Until I see your eyes again someday.</span>
+        </div>
+
+        <div class="poem-stanza">
+          So rest my scarlet, let healing find you now,<br>
+          I'll wait through every dark and cloudy day,<br>
+          And make this one small, silent, tender vow<br>
+          <span class="poem-refrain">Until I see your eyes again someday.</span>
+        </div>
+      </div>
+
+      <!-- LITTLE THINGS I MISS -->
+      <div class="section-title">💭 Little Things I Miss</div>
+      <div class="things-grid">
+        <div class="thing-card" onclick="wiggleCard(this)">
+          <span class="thing-emoji">👀</span>
+          <span class="thing-text">The way your eyes light up when you smile</span>
+        </div>
+        <div class="thing-card" onclick="wiggleCard(this)">
+          <span class="thing-emoji">😴</span>
+          <span class="thing-text">Your sleepy voice at night</span>
+        </div>
+        <div class="thing-card" onclick="wiggleCard(this)">
+          <span class="thing-emoji">🤭</span>
+          <span class="thing-text">Your laugh when I say something dumb</span>
+        </div>
+        <div class="thing-card" onclick="wiggleCard(this)">
+          <span class="thing-emoji">🌙</span>
+          <span class="thing-text">Your "goodnight" texts at 2am</span>
+        </div>
+      </div>
+
+      <!-- VIRTUAL CARE PACKAGE -->
+      <div class="section-title">🎁 Virtual Care Package</div>
+      <div class="care-package">
+        <div class="care-item">
+          <span class="care-emoji">🍵</span>
+          <span class="care-text"><strong>Warm Tea</strong> for your tummy, brewed with patience</span>
+        </div>
+        <div class="care-item">
+          <span class="care-emoji">🧦</span>
+          <span class="care-text"><strong>Fluffy Socks</strong> the warmest pair in the universe</span>
+        </div>
+        <div class="care-item">
+          <span class="care-emoji">🎵</span>
+          <span class="care-text"><strong>Soft Playlist</strong> no loud noises, only gentle sounds</span>
+        </div>
+        <div class="care-item">
+          <span class="care-emoji">🕯️</span>
+          <span class="care-text"><strong>Vanilla Candle</strong> because you deserve cozy vibes</span>
+        </div>
+        <div class="care-item">
+          <span class="care-emoji">📖</span>
+          <span class="care-text"><strong>A Good Book</strong> or Netflix. Zero judgment zone.</span>
+        </div>
+      </div>
+
+      <!-- A NOTE FROM ME -->
+      <div class="section-title">💌 A Note From Me</div>
+      <div class="note-card">
+        <p class="note-text">
+          Hey Sofy,<br><br>
+          I know today is hard. I know your body feels like it's fighting a battle and your energy is somewhere under the covers. I wish I could be there to make you tea, rub your back, or just sit in silence with you.<br><br>
+          But since I can't be there physically, I built you this little corner of the internet. No pressure to reply. No pressure to be "fun" or "okay." Just rest. Just exist. That's enough.<br><br>
+          I miss your eyes. I miss your voice. But most of all, I just miss <em>you</em> even when you're right here, hurting quietly.<br><br>
+          Take all the time you need. I'll be waiting, no rush. 💗
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <p>No need to reply 💗</p>
+        <p>Just rest. I'm here whenever you feel better.</p>
+        <p style="margin-top: 8px; font-size: 11px; opacity: 0.7;">Made with love, for Sofy only 🧸</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function createHeart() {
+      var heart = document.createElement('div');
+      heart.innerHTML = ['💗','💖','💕','🌸','✨'][Math.floor(Math.random()*5)];
+      heart.style.position = 'fixed';
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.top = '100%';
+      heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+      heart.style.opacity = '0.6';
+      heart.style.pointerEvents = 'none';
+      heart.style.animation = 'floatUp ' + (Math.random() * 4 + 4) + 's linear forwards';
+      heart.style.zIndex = '0';
+      document.getElementById('hearts-bg').appendChild(heart);
+      setTimeout(function() { heart.remove(); }, 8000);
+    }
+    setInterval(createHeart, 2000);
+
+    function wiggleBear() {
+      var bear = document.getElementById('bear-emoji');
+      bear.style.animation = 'wiggle 0.5s ease';
+      setTimeout(function() { bear.style.animation = ''; }, 500);
+    }
+
+    function wiggleCard(card) {
+      card.style.animation = 'wiggle 0.4s ease';
+      setTimeout(function() { card.style.animation = ''; }, 400);
+    }
+
+    function showMessage(text, emoji) {
+      var area = document.getElementById('message-area');
+      var msg = document.getElementById('message-text');
+      var content = '';
+      if (emoji) {
+        content += '<div style="font-size: 48px; margin-bottom: 14px;">' + emoji + '</div>';
+      }
+      content += text;
+      msg.innerHTML = content;
+      area.style.display = 'block';
+      setTimeout(function() {
+        area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    }
+
+    function closeMessage() {
+      document.getElementById('message-area').style.display = 'none';
+    }
+
+    function showComfort() {
+      var messages = [
+        "It's okay to not be okay today. Your body is doing something hard, and you're still amazing. You don't have to push through anything right now.",
+        "Pain doesn't make you weak. Rest doesn't make you lazy. You are doing great, Sofy. Today is just a hard day, not a hard life.",
+        "Even warriors need rest days. Today is your rest day, and that's perfectly fine. The world will keep spinning while you rest.",
+        "Your body is working overtime right now. Be gentle with yourself. You deserve softness today, not pressure."
+      ];
+      showMessage(messages[Math.floor(Math.random() * messages.length)], "💗");
+      var bear = document.getElementById('bear-emoji');
+      bear.style.animation = 'pulse 1s ease 3';
+      setTimeout(function() { bear.style.animation = ''; }, 3000);
+    }
+
+    function showChocolate() {
+      var chocolates = ['🍫','🍪','🧁','🍩','🍮'];
+      var msgs = [
+        "Emergency chocolate deployed! Dark, milk, white, take your pick. Calories don't count on recovery days, that's science.",
+        "Here's an infinite supply of virtual chocolate. Zero calories, maximum comfort. Eat as much as you want.",
+        "Chocolate is scientifically proven to make everything 47% better. Here's your dose, consider it doctor's orders!"
+      ];
+      var area = document.getElementById('message-area');
+      var msg = document.getElementById('message-text');
+      var chocText = '<div style="font-size: 40px; margin-bottom: 14px;">' + 
+        chocolates.map(function(c) { return c.repeat(3); }).join(' ') + '</div>';
+      msg.innerHTML = chocText + msgs[Math.floor(Math.random() * msgs.length)];
+      area.style.display = 'block';
+      setTimeout(function() {
+        area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    }
+
+    function showHug() {
+      showMessage(
+        '<div style="font-size: 72px; animation: pulse 0.8s ease infinite; margin-bottom: 16px;">🫂</div>' +
+        'Sending you the biggest, warmest, softest hug right now.<br><br>' +
+        'The kind that wraps around you like a blanket. The kind that says "you are safe" without words. The kind that lasts as long as you need.<br><br>' +
+        'You are loved. You are held. Even from far away.',
+        ""
+      );
+    }
+
+    function showDistraction() {
+      var jokes = [
+        "Why don't scientists trust atoms? Because they make up everything! 😂",
+        "What do you call a fake noodle? An impasta! 🍝",
+        "Why did the scarecrow win an award? He was outstanding in his field! 🌾",
+        "I told my wife she was drawing her eyebrows too high. She looked surprised. 🤨",
+        "What do you call a bear with no teeth? A gummy bear! 🧸",
+        "Why don't eggs tell jokes? They'd crack each other up! 🥚",
+        "What do you call cheese that isn't yours? Nacho cheese! 🧀",
+        "I used to play piano by ear, but now I use my hands. 🎹",
+        "Why did the bicycle fall over? Because it was two-tired! 🚲",
+        "What do you call a fish wearing a bowtie? Sofishticated! 🐟"
+      ];
+      showMessage(jokes[Math.floor(Math.random() * jokes.length)], "😂");
+    }
+
+    function showRest() {
+      var area = document.getElementById('message-area');
+      var msg = document.getElementById('message-text');
+      msg.innerHTML = 
+        '<div style="font-size: 48px; margin-bottom: 16px;">🌙 ✨ 🌙</div>' +
+        'The world can wait. Close your eyes. Breathe slow.<br><br>' +
+        'You don't owe anyone anything right now.<br>' +
+        'No replies. No explanations. No being "on."<br><br>' +
+        'Just rest. Just be.<br><br>' +
+        'I'll be here when you wake up. No rush. No countdown. Just here. 💤';
+      area.style.display = 'block';
+      setTimeout(function() {
+        area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+      document.getElementById('bear-emoji').innerHTML = '😴';
+      document.getElementById('bear-status').textContent = "Sofy's bear is now sleeping too 💤";
+    }
+  </script>
+</body>
+</html>
